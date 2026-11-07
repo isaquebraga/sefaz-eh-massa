@@ -14,6 +14,9 @@ class AuthController extends Controller
         $request->validate([
             'usuario' => 'required|string',
             'senha' => 'required|string',
+        ], $this->mensagensValidacao(), [
+            'usuario' => 'usuário',
+            'senha' => 'senha',
         ]);
 
         $usuario = Usuario::where('usuario', $request->usuario)->first();
@@ -30,6 +33,11 @@ class AuthController extends Controller
             'token' => $token,
             'usuario' => $usuario,
         ]);
+    }
+
+    public function me(Request $request)
+    {
+        return response()->json($request->user());
     }
 
     public function logout(Request $request)

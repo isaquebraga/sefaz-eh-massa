@@ -13,7 +13,8 @@ class DatabaseSeeder extends Seeder
         DB::table("usuarios")->insert([
             [
                 "usuario" => "admin",
-                "senha" => Hash::make("Isaque2004@"),
+                "senha" => Hash::make(config("app.admin_password")),
+                "is_admin" => true,
                 "created_at" => now(),
                 "updated_at" => now(),
             ],

@@ -4,73 +4,56 @@ namespace App\Http\Controllers;
 
 use App\Models\Usuario;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 
 class UsuarioController extends Controller
 {
+    private const ATRIBUTOS = [
+        'usuario' => 'usuário',
+        'senha' => 'senha',
+    ];
+
     public function index()
     {
-        $usuarios = Usuario::all();
-        return response()->json($usuarios);
+        return response()->json(Usuario::orderBy('usuario')->get());
     }
 
     public function store(Request $request)
     {
-        $validator = Validator::make($request->all(), [
-            "usuario" => "required|max:255|unique:usuarios",
-            "senha" => "required|min:8"
-        ]);
+        $validated = $request->validate([
+            'usuario' => ['required', 'string', 'max:255', 'regex:/^\S+$/', Rule::unique('usuarios', 'usuario')],
+            'senha' => 'required|string|min:8',
+        ], $this->mensagens(), self::ATRIBUTOS);
 
-        if ($validator->fails()) {
-            $errors = $validator->errors();
-            return response()->json($errors, 400);
-        }
-
+        // Usuários criados pelo painel são sempre internos (não administradores).
         $usuario = Usuario::create([
-            "usuario" => $request->usuario,
-            "senha" => Hash::make($request->senha)
+            'usuario' => $validated['usuario'],
+            'senha' => Hash::make($validated['senha']),
         ]);
 
         return response()->json($usuario, 201);
     }
 
-    public function show(int $id)
-    {
-        $usuario = Usuario::find($id);
-        if (!$usuario) {
-            return response()->json(['message' => 'Usuário não encontrado'], 404);
-        }
-        return response()->json($usuario);
-    }
-
     public function update(Request $request, $id)
     {
-        $usuario = Usuario::find($id);
-        if (!$usuario) {
-            return response()->json(['message' => 'Usuário não encontrado'], 404);
+        $usuario = Usuario::findOrFail($id);
+
+        if ($usuario->is_admin) {
+            return response()->json(['message' => 'O usuário administrador não pode ser editado pelo painel.'], 403);
         }
 
-        $validator = Validator::make($request->all(), [
-            "usuario" => [
-                "required",
-                "string",
-                "max:255",
-                Rule::unique('usuarios')->ignore($id),
-            ],
-            "senha" => "sometimes|required|min:8"
-        ]);
+        $validated = $request->validate([
+            'usuario' => ['required', 'string', 'max:255', 'regex:/^\S+$/', Rule::unique('usuarios', 'usuario')->ignore($usuario->id)],
+            'senha' => 'nullable|string|min:8',
+        ], $this->mensagens(), self::ATRIBUTOS);
 
-        if ($validator->fails()) {
-            $errors = $validator->errors();
-            return response()->json($errors, 400);
-        }
+        $usuario->usuario = $validated['usuario'];
 
-        $usuario->usuario = $request->usuario;
-
-        if ($request->filled('senha')) {
-            $usuario->senha = Hash::make($request->senha);
+        if (!empty($validated['senha'])) {
+            $usuario->senha = Hash::make($validated['senha']);
+            // Troca de senha encerra as sessões ativas do usuário.
+            $usuario->tokens()->delete();
         }
 
         $usuario->save();
@@ -80,14 +63,23 @@ class UsuarioController extends Controller
 
     public function destroy($id)
     {
-        $usuario = Usuario::find($id);
+        $usuario = Usuario::findOrFail($id);
 
-        if (!$usuario) {
-            return response()->json(['message' => 'Usuário não encontrado'], 404);
+        if ($usuario->is_admin) {
+            return response()->json(['message' => 'O usuário administrador não pode ser excluído.'], 403);
         }
 
+        $usuario->tokens()->delete();
         $usuario->delete();
 
-        return response()->json("Usuário excluído com sucesso.", 200);
+        return response()->json(['message' => 'Usuário excluído com sucesso.']);
+    }
+
+    private function mensagens(): array
+    {
+        return [
+            ...$this->mensagensValidacao(),
+            'usuario.regex' => 'O usuário não pode conter espaços.',
+        ];
     }
 }
