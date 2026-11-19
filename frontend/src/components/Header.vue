@@ -1,29 +1,19 @@
 <script setup>
-import { ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { isAuthenticated } from '../auth.js';
+import axiosInstance from '../../services/http.js';
+import { isAuthenticated, usuarioLogado, clearSession } from '../auth.js';
 
 const route = useRoute();
 const router = useRouter();
 
-const usuarioLogado = ref({ nome: localStorage.getItem('usuario') || '' });
-
-watch(
-    () => route.fullPath,
-    () => {
-        usuarioLogado.value.nome = localStorage.getItem('usuario') || '';
-    }
-);
-
 const logout = async () => {
     try {
+        // Revoga o token no backend
+        await axiosInstance.post('/logout');
     } catch (err) {
         console.warn('Erro ao fazer logout:', err);
     } finally {
-        localStorage.removeItem('token');
-        localStorage.removeItem('usuario');
-        isAuthenticated.value = false;
-        usuarioLogado.value.nome = '';
+        clearSession();
         router.push('/');
     }
 };
@@ -88,7 +78,7 @@ const logout = async () => {
                 </div>
 
                 <div class="nav-user">
-                    <span v-if="isAuthenticated">Usuário atual: <b>{{ usuarioLogado.nome }}</b>.</span>
+                    <span v-if="isAuthenticated">Usuário atual: <b>{{ usuarioLogado?.usuario }}</b>.</span>
                 </div>
             </nav>
         </div>

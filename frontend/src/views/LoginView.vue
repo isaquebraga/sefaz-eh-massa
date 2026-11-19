@@ -1,6 +1,7 @@
 <script>
 import axiosInstance from "../../services/http.js";
-import { isAuthenticated } from "../auth.js";
+import { setSession } from "../auth.js";
+import { getErrorMessage } from "../utils/errors.js";
 
 export default {
     data() {
@@ -8,7 +9,8 @@ export default {
             showPassword: false,
             usuario: "",
             senha: "",
-            errorMessage: ""
+            errorMessage: "",
+            enviando: false
         };
     },
     computed: {
@@ -26,35 +28,27 @@ export default {
         },
 
         async submitLogin() {
+            if (this.enviando) return;
+            this.enviando = true;
+            this.errorMessage = "";
+
             try {
-                const res = await axiosInstance.post(
-                    "/login",
-                    {
-                        usuario: this.usuario,
-                        senha: this.senha
-                    }
-                );
+                const res = await axiosInstance.post("login", {
+                    usuario: this.usuario,
+                    senha: this.senha
+                });
 
-                const token = res.data.token;
-
-                localStorage.setItem("token", token);
-                localStorage.setItem("usuario", this.usuario);
-                axiosInstance.defaults.headers.common["Authorization"] = `Bearer ${token}`;
-
-                isAuthenticated.value = true;
+                setSession(res.data.token, res.data.usuario);
 
                 this.$router.push("/admin");
             } catch (err) {
                 console.error(err);
-                this.errorMessage = "Usuário ou senha inválidos.";
+                this.errorMessage = err.response?.status === 422
+                    ? "Usuário ou senha inválidos."
+                    : getErrorMessage(err, "Não foi possível fazer login. Tente novamente.");
+            } finally {
+                this.enviando = false;
             }
-        }
-    },
-    mounted() {
-        const token = localStorage.getItem("token");
-        if (token) {
-            axiosInstance.defaults.headers.common["Authorization"] = `Bearer ${token}`;
-            isAuthenticated.value = true;
         }
     }
 };
@@ -101,16 +95,10 @@ export default {
                 </div>
             </div>
 
-            <!-- comen -->
-
-            <!-- <div class="bottom-form">
-                <span class="title">Credenciais de teste:</span>
-                <span class="body">Usuário: admin</span>
-                <span class="body">Senha: admin123</span>
-            </div> -->
-
             <div class="buttons">
-                <button type="submit" class="first-button">Entrar</button>
+                <button type="submit" class="first-button" :disabled="enviando">
+                    {{ enviando ? "Entrando..." : "Entrar" }}
+                </button>
 
                 <router-link to="/" custom v-slot="{ navigate }">
                     <button class="second-button" @click="navigate" data-slot="button">

@@ -1,9 +1,10 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
 import LoginView from '../views/LoginView.vue'
-import CadastrosImpostos from '../views/PainelAdminView.vue'
+import PainelAdminView from '../views/PainelAdminView.vue'
 import ImpostosView from '../views/ImpostosView.vue'
 import ErroAdmin from '../views/ErroAdmin.vue'
+import { isAuthenticated } from '../auth.js'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -20,8 +21,8 @@ const router = createRouter({
     },
     {
       path: '/admin',
-      name: 'CadastroImpostos',
-      component: CadastrosImpostos,
+      name: 'PainelAdmin',
+      component: PainelAdminView,
       meta: { requiresAuth: true },
     },
     {
@@ -37,12 +38,12 @@ const router = createRouter({
   ],
 })
 
-router.beforeEach((to, from, next) => {
-  const token = localStorage.getItem('token')
-  if (to.meta.requiresAuth && !token) {
-    next('/erro-admin')
-  } else {
-    next()
+router.beforeEach((to) => {
+  if (to.meta.requiresAuth && !isAuthenticated.value) {
+    return '/erro-admin'
+  }
+  if (to.name === 'Login' && isAuthenticated.value) {
+    return '/admin'
   }
 })
 

@@ -1,14 +1,11 @@
 <script setup>
 import { ref } from 'vue';
+import { isAdmin } from '../auth.js';
 
 import ImpostosConteudo from '../components/Impostos.vue';
 import UsuariosConteudo from '../components/Usuarios.vue';
 
 const currentTab = ref('impostos');
-
-const usuarioLogado = ref({
-    nome: localStorage.getItem('usuario')
-});
 </script>
 
 
@@ -31,7 +28,7 @@ const usuarioLogado = ref({
                 <span>Impostos</span>
             </button>
 
-            <button v-if="usuarioLogado.nome === 'admin'" class="option" :class="{ active: currentTab === 'usuarios' }"
+            <button v-if="isAdmin" class="option" :class="{ active: currentTab === 'usuarios' }"
                 @click="currentTab = 'usuarios'">
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -46,7 +43,7 @@ const usuarioLogado = ref({
 
         <div class="conteudo-dinamico">
             <ImpostosConteudo v-if="currentTab === 'impostos'" />
-            <UsuariosConteudo v-if="currentTab === 'usuarios'" />
+            <UsuariosConteudo v-if="isAdmin && currentTab === 'usuarios'" />
         </div>
     </section>
 </template>
