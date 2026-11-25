@@ -4,6 +4,7 @@ import axiosInstance from "../../services/http.js";
 import FormModal from './modals/ImpostosFormModal.vue';
 import ConfirmarExclusaoModal from './modals/ConfirmarExclusaoModalImposto.vue';
 import { useToast } from '../composables/useToast.js';
+import { getErrorMessage } from '../utils/errors.js';
 
 const impostos = ref([]);
 const carregando = ref(false);
@@ -21,87 +22,34 @@ const iconOptions = ref([
     {
         label: 'Prédio',
         value: 'predio',
-        icon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#717182
-" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12h4"></path><path d="M10 8h4"></path><path d="M14 21v-3a2 2 0 0 0-4 0v3"></path><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"></path><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"></path></svg>`
+        icon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#717182" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12h4"></path><path d="M10 8h4"></path><path d="M14 21v-3a2 2 0 0 0-4 0v3"></path><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"></path><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"></path></svg>`
     },
     {
         label: 'Maleta',
         value: 'maleta',
-        icon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#717182
-" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path><rect width="20" height="14" x="2" y="6" rx="2"></rect></svg>`
+        icon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#717182" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path><rect width="20" height="14" x="2" y="6" rx="2"></rect></svg>`
     },
     {
         label: 'Casa',
         value: 'casa',
-        icon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#717182
-" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>`
+        icon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#717182" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>`
     },
     {
         label: 'Carrinho',
         value: 'carrinho',
-        icon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#717182
-" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"></circle><circle cx="19" cy="21" r="1"></circle><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path></svg>`
+        icon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#717182" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"></circle><circle cx="19" cy="21" r="1"></circle><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path></svg>`
     },
     {
         label: 'Dólar',
         value: 'dolar',
-        icon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#717182
-" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="2" y2="22"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>`
+        icon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#717182" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="2" y2="22"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>`
     },
     {
         label: 'Fábrica',
         value: 'fabrica',
-        icon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#717182
-" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16h.01"></path><path d="M16 16h.01"></path><path d="M3 19a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5a.5.5 0 0 0-.769-.422l-4.462 2.844A.5.5 0 0 1 15 10.5v-2a.5.5 0 0 0-.769-.422L9.77 10.922A.5.5 0 0 1 9 10.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2z"></path><path d="M8 16h.01"></path></svg>`
+        icon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#717182" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16h.01"></path><path d="M16 16h.01"></path><path d="M3 19a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5a.5.5 0 0 0-.769-.422l-4.462 2.844A.5.5 0 0 1 15 10.5v-2a.5.5 0 0 0-.769-.422L9.77 10.922A.5.5 0 0 1 9 10.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2z"></path><path d="M8 16h.01"></path></svg>`
     }
 ]);
-
-const DicionarioErros = {
-    "The sigla field is required.": "O campo Sigla é obrigatório.",
-    "The sigla has already been taken.": "Esta Sigla já está em uso.",
-    "The nome completo field is required.": "O campo Nome Completo é obrigatório.",
-    "The icone field is required.": "O campo Ícone é obrigatório.",
-    "The descricao field is required.": "O campo Descrição é obrigatório.",
-    "The finalidade field is required.": "O campo Finalidade é obrigatório.",
-    "The curiosidades field is required.": "O campo Curiosidades é obrigatório.",
-};
-
-const getErrorMessage = (error, defaultMessage = "Ocorreu um erro inesperado.") => {
-    let rawMessage = null;
-    let errors = null; 
-
-    if (error.response && error.response.data && (error.response.status === 400 || error.response.status === 422)) {
-
-        if (typeof error.response.data.errors === 'object' && error.response.data.errors !== null) {
-            errors = error.response.data.errors;
-        }
-        else if (typeof error.response.data === 'object' && error.response.data !== null) {
-            errors = error.response.data;
-        }
-
-        if (errors) {
-            const firstErrorKey = Object.keys(errors)[0];
-            if (firstErrorKey && Array.isArray(errors[firstErrorKey]) && errors[firstErrorKey].length > 0) {
-                rawMessage = errors[firstErrorKey][0];
-            }
-        }
-        else if (typeof error.response.data.message === 'string') {
-            rawMessage = error.response.data.message;
-        }
-    }
-    else if (error.response && error.response.data && typeof error.response.data.message === 'string') {
-        rawMessage = error.response.data.message;
-    }
-    else if (error.response && typeof error.response.data === 'string') {
-        rawMessage = error.response.data;
-    }
-
-    if (rawMessage && DicionarioErros[rawMessage]) {
-        return DicionarioErros[rawMessage];
-    }
-
-    return rawMessage || defaultMessage;
-}
 
 const form = reactive({
     id: null,
@@ -143,18 +91,16 @@ const abrirModalNovo = () => {
 
 const abrirModalEditar = (imposto) => {
     modoEdicao.value = true;
-    Object.assign(form, { ...imposto });
     impostoEditando = imposto.id;
-
-    if (typeof form.curiosidades === 'string') {
-        try {
-            const parsed = JSON.parse(form.curiosidades);
-            form.curiosidades = Array.isArray(parsed)
-                ? parsed.join('\n')
-                : form.curiosidades;
-        } catch { }
-    }
-
+    Object.assign(form, {
+        id: imposto.id,
+        nome_completo: imposto.nome_completo,
+        sigla: imposto.sigla,
+        icone: imposto.icone,
+        descricao: imposto.descricao,
+        finalidade: imposto.finalidade,
+        curiosidades: Array.isArray(imposto.curiosidades) ? imposto.curiosidades.join('\n') : ''
+    });
     mostrarModal.value = true;
 };
 
@@ -165,13 +111,15 @@ const fecharModal = () => {
 const salvarImposto = async () => {
     try {
         const payload = {
-            ...form,
-            curiosidades: JSON.stringify(
-                form.curiosidades
-                    .split("\n")
-                    .map(c => c.trim())
-                    .filter(c => c)
-            ),
+            sigla: form.sigla,
+            nome_completo: form.nome_completo,
+            icone: form.icone,
+            descricao: form.descricao,
+            finalidade: form.finalidade,
+            curiosidades: (form.curiosidades || "")
+                .split("\n")
+                .map(c => c.trim())
+                .filter(c => c),
         };
 
         if (modoEdicao.value) {
@@ -246,7 +194,13 @@ onMounted(carregarImpostos);
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="imposto in impostos" :key="imposto.id">
+                    <tr v-if="carregando">
+                        <td colspan="3">Carregando impostos...</td>
+                    </tr>
+                    <tr v-else-if="impostos.length === 0">
+                        <td colspan="3">Nenhum imposto cadastrado.</td>
+                    </tr>
+                    <tr v-for="imposto in (carregando ? [] : impostos)" :key="imposto.id">
                         <td>{{ imposto.sigla }}</td>
                         <td>{{ imposto.nome_completo }}</td>
                         <td class="buttons-edit">

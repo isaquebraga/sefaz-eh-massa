@@ -11,13 +11,10 @@ const openGlobal = ref(null)
 
 const fetchImpostos = async () => {
     try {
-        const response = await axiosInstance.get("impostos", {
-            headers: {
-                'X-Frontend-Token': 'vue-access-123'
-            }
-        })
+        const response = await axiosInstance.get("impostos")
 
         impostos.value = response.data.map((imposto) => ({
+            id: imposto.id,
             title: imposto.sigla,
             description: imposto.nome_completo,
             icon: imposto.icone,
@@ -26,16 +23,7 @@ const fetchImpostos = async () => {
                 { summary: 'Para que serve?', content: imposto.finalidade },
                 {
                     summary: 'Curiosidades',
-                    content: (() => {
-                        if (!imposto.curiosidades) return []
-                        try {
-                            const parsed = JSON.parse(imposto.curiosidades)
-                            if (Array.isArray(parsed)) return parsed
-                            return String(imposto.curiosidades).split('\n').filter(Boolean)
-                        } catch {
-                            return String(imposto.curiosidades).split('\n').filter(Boolean)
-                        }
-                    })()
+                    content: Array.isArray(imposto.curiosidades) ? imposto.curiosidades : []
                 }
             ],
         }))
@@ -137,7 +125,7 @@ onMounted(fetchImpostos)
         </div>
 
         <div v-else class="impostos">
-            <div v-for="(imposto, i) in impostos" :key="i" class="imposto-card">
+            <div v-for="(imposto, i) in impostos" :key="imposto.id" class="imposto-card">
                 <div class="card-top">
                     <div class="imposto-icon" v-html="getIconSvg(imposto.icon)"></div>
 

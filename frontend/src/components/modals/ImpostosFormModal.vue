@@ -1,5 +1,4 @@
 <script setup>
-import { defineProps, defineEmits } from 'vue';
 import IconSelect from '../IconSelects.vue';
 
 defineProps({
@@ -45,7 +44,7 @@ function handleSubmit() {
                     </div>
 
                     <div class="form-group">
-                        <IconSelect label="Ícone" v-model="form.icone" :options="iconOptions" />
+                        <IconSelect label="Ícone *"v-model="form.icone" :options="iconOptions" />
                     </div>
 
                     <div class="form-group">
@@ -61,11 +60,10 @@ function handleSubmit() {
 
                     <div class="form-group">
                         <label>Curiosidades</label>
-                        <textarea v-model="form.curiosidades" placeholder="Digite uma curiosidade por linha"
-                            required></textarea>
+                        <textarea v-model="form.curiosidades" placeholder="Digite uma curiosidade por linha"></textarea>
                     </div>
 
-                    <span class="observation">Digite uma curiosidade por linha</span>
+                    <span class="observation">Opcional. Digite uma curiosidade por linha</span>
 
                     <div class="buttons">
                         <button type="button" class="cancel-btn" @click="handleClose">Cancelar</button>

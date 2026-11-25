@@ -4,6 +4,7 @@ import axiosInstance from "../../services/http.js";
 import FormModal from './modals/UsuariosFormModal.vue';
 import ConfirmarExclusaoModal from './modals/ConfirmarExclusaoModalUsuario.vue';
 import { useToast } from '../composables/useToast.js';
+import { getErrorMessage } from '../utils/errors.js';
 
 const usuarios = ref([]);
 const carregando = ref(false);
@@ -22,44 +23,6 @@ const form = reactive({
     usuario: "",
     senha: ""
 });
-
-const DicionarioErros = {
-    "The usuario field is required.": "O campo usuário é obrigatório.",
-    "The usuario has already been taken.": "Este usuário já está em uso.",
-    "The usuario must be a string.": "O usuário deve ser um texto.",
-    "The usuario must not be greater than 255 characters.": "O usuário não pode ter mais que 255 caracteres.",
-
-    "The senha field is required.": "O campo senha é obrigatório.",
-    "The senha field must be at least 8 characters.": "A senha deve ter no mínimo 8 caracteres.",
-};
-
-const getErrorMessage = (error, defaultMessage = "Ocorreu um erro inesperado.") => {
-    let rawMessage = null;
-
-    if (error.response && error.response.data && (error.response.status === 400 || error.response.status === 422)) {
-        const errors = error.response.data;
-        if (typeof errors === 'object' && errors !== null) {
-            const firstErrorKey = Object.keys(errors)[0];
-            if (firstErrorKey && Array.isArray(errors[firstErrorKey]) && errors[firstErrorKey].length > 0) {
-                rawMessage = errors[firstErrorKey][0];
-            }
-        }
-    }
-
-    else if (error.response && error.response.data && typeof error.response.data.message === 'string') {
-        rawMessage = error.response.data.message;
-    }
-
-    else if (error.response && typeof error.response.data === 'string') {
-        rawMessage = error.response.data;
-    }
-
-    if (rawMessage && DicionarioErros[rawMessage]) {
-        return DicionarioErros[rawMessage];
-    }
-
-    return rawMessage || defaultMessage;
-}
 
 const carregarUsuarios = async () => {
     try {
@@ -182,13 +145,16 @@ onMounted(carregarUsuarios);
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="usuario in usuarios" :key="usuario.id">
-                        <td>{{ usuario.usuario }}</td>
+                    <tr v-if="carregando">
+                        <td colspan="3">Carregando usuários...</td>
+                    </tr>
+                    <tr v-for="usuario in (carregando ? [] : usuarios)" :key="usuario.id">
+                        <td>{{ usuario.usuario }}<span v-if="usuario.is_admin"> (administrador)</span></td>
                         <td>********</td>
                         <td class="buttons-edit">
-                            <div class="btns-edit">
-                                <button class="edit-btn" @click="abrirModalEditar(usuario)"
-                                    :class="{ 'btn-admin': usuario.usuario === 'admin' }">
+                            <!-- O backend também impede editar/excluir administradores -->
+                            <div v-if="!usuario.is_admin" class="btns-edit">
+                                <button class="edit-btn" @click="abrirModalEditar(usuario)">
                                     <div>
                                         <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15"
                                             viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -200,8 +166,7 @@ onMounted(carregarUsuarios);
                                         </svg>
                                     </div>
                                 </button>
-                                <button class="delete-btn" @click="prepararExclusao(usuario)"
-                                    :class="{ 'btn-admin': usuario.usuario === 'admin' }">
+                                <button class="delete-btn" @click="prepararExclusao(usuario)">
                                     <div>
                                         <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15"
                                             viewBox="0 0 24 24" fill="none" stroke="#fb2c36" stroke-width="2"
@@ -305,9 +270,6 @@ onMounted(carregarUsuarios);
     border-bottom: 1px solid #a1a1a180;
 }
 
-.btn-admin {
-    display: none;
-}
 
 .btns-edit {
     width: 100%;
