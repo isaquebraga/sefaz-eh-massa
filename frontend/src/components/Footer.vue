@@ -20,7 +20,6 @@
         </ul>
 
         <hr>
-        </hr>
 
         <span class="text-rights">
             © 2025 Secretaria Municipal de Fazenda de Maceió. Todos os direitos reservados.

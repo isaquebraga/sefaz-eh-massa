@@ -23,16 +23,16 @@ else
   echo "Arquivo .env já existe."
 fi
 
-# Cria a pasta database se não existir
 mkdir -p /var/www/html/database
 
-# Cria o banco de dados se não existir ou estiver vazio
-if [ ! -f "$DB_PATH" ] || [ ! -s "$DB_PATH" ]; then
+if [ ! -s "$DB_PATH" ]; then
   echo "Banco de dados não encontrado ou vazio. Criando e populando..."
   touch "$DB_PATH"
-  php artisan migrate --seed
+  php artisan migrate --seed --force
 else
-  echo "Banco de dados já existe. Pulando migrations e seeders."
+  # Aplica migrations novas em bancos já existentes (sem rodar o seeder de novo)
+  echo "Banco de dados já existe. Aplicando migrations pendentes..."
+  php artisan migrate --force
 fi
 
 # Inicia o servidor Laravel

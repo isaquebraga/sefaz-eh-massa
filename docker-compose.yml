@@ -5,14 +5,19 @@ services:
     ports:
       - "8000:8000"
     volumes:
-      - ./backend:/var/www/html"
+      - ./backend:/var/www/html
 
   frontend:
     build:
       context: ./frontend
     ports:
       - "5173:5173"
+    environment:
+      # O navegador acessa o backend pela porta publicada no host
+      VITE_API_URL: http://127.0.0.1:8000
     volumes:
       - ./frontend:/app
+      # Mantém o node_modules do container (Linux), sem usar o do host
+      - /app/node_modules
     depends_on:
       - backend
