@@ -16,7 +16,7 @@ Além disso, o sistema possui uma **camada administrativa** voltada à gestão d
 
 ## 🔐 Níveis de Acesso
 
-O sistema possui **três níveis de usuário**, cada um com permissões específicas:
+O sistema possui **três níveis de usuário**, cada um com permissões específicas. As permissões são verificadas no **backend** (tokens do Laravel Sanctum e a coluna `is_admin` dos usuários), não apenas na interface:
 
 ### 👤 Usuário Externo
 - Acessa o site público.
@@ -30,16 +30,16 @@ O sistema possui **três níveis de usuário**, cada um com permissões específ
 ### 👑 Usuário Administrador
 - Tem todas as permissões do usuário interno.
 - Além disso, pode **criar, editar e excluir usuários internos**.
-- O usuário **admin** não pode ser excluído.
+- Usuários administradores não podem ser editados nem excluídos pelo painel.
 
-> 💡 Para testar o acesso administrativo, utilize as credenciais pré-configuradas:
+> 💡 Ao rodar o projeto **localmente**, o seeder cria o administrador com as credenciais abaixo:
 > ```
 > Usuário: admin
 > Senha: admin123
 > ```
-> (Essas credenciais foram incluídas apenas para **fins de avaliação e correção** do projeto - em um ambiente real, jamais seriam expostas.) 
+> A senha vem da variável `ADMIN_PASSWORD` do `backend/.env` (padrão: `admin123`). Em produção, defina uma senha forte nessa variável.
 
-> **Observação:** após a aprovação, as credenciais administrativas foram atualizadas para o ambiente de deploy e **não correspondem mais às listadas acima**.
+> **Observação:** no ambiente de deploy as credenciais administrativas são diferentes das listadas acima.
 
 ---
 
@@ -81,7 +81,7 @@ O projeto foi desenvolvido conforme os requisitos definidos pela SEFAZ:
 ✅ Gerenciamento de usuários internos (usuário administrador)  
 ✅ Sistema de autenticação e controle de acesso  
 ✅ Interface simples, moderna e responsiva  
-✅ Deploy automatizado com Docker  
+✅ Ambiente local containerizado com Docker  
 
 ---
 
@@ -113,7 +113,26 @@ Antes de iniciar, você precisa ter instalado em sua máquina:
 
 4. **Acesse o [site](http://127.0.0.1:5173).**
 
-> ⚙️ O backend usa banco SQLite, criado automaticamente dentro do container.
+> ⚙️ O backend usa banco SQLite, criado e populado automaticamente na primeira execução. Nas execuções seguintes, apenas as migrations pendentes são aplicadas.
+
+### ⚙️ Variáveis de ambiente
+
+| Onde | Variável | Para que serve |
+|---|---|---|
+| `backend/.env` | `FRONTEND_SECRET` | Valor esperado no header `X-Frontend-Token` |
+| `backend/.env` | `ADMIN_PASSWORD` | Senha do usuário `admin` criado pelo seeder |
+| `backend/.env` | `SANCTUM_EXPIRATION` | Validade do login, em minutos (padrão: 480) |
+| `frontend/.env` | `VITE_API_URL` | URL do backend (com ou sem `/api`). Padrão: `http://127.0.0.1:8000` em dev e o backend do Render no build de produção |
+| `frontend/.env` | `VITE_FRONTEND_TOKEN` | Deve ser igual ao `FRONTEND_SECRET` |
+
+Veja os arquivos `.env.example` de cada pasta.
+
+### 🧪 Testes
+
+```bash
+cd backend
+php artisan test
+```
 
 ---
 
@@ -125,7 +144,7 @@ Antes de iniciar, você precisa ter instalado em sua máquina:
 
 >💡 Importante: por ser um deploy gratuito no Render, o servidor “dorme” após um tempo sem uso.
 
-> Antes de abrir o front, acesse o link do back e aguarde ele iniciar (vai aparecer algo como "error": "Acesso não autorizado." - é normal, já que o acesso está restrito ao front).
+> Antes de abrir o front, acesse o [health check do back](https://sefaz-eh-massa.onrender.com/up) e aguarde ele iniciar.
 
 ---
 

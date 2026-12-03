@@ -1,38 +1,19 @@
-# frontend
+# Frontend — Sefaz é Massa!
 
-This template should help get you started developing with Vue 3 in Vite.
+Interface em Vue 3 + Vite. Veja o [README principal](../README.md) para a visão geral do projeto.
 
-## Recommended IDE Setup
+## Rodando sem Docker
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
-
-## Recommended Browser Setup
-
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd) 
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
-
-## Customize configuration
-
-See [Vite Configuration Reference](https://vite.dev/config/).
-
-## Project Setup
-
-```sh
+```bash
 npm install
-```
-
-### Compile and Hot-Reload for Development
-
-```sh
+cp .env.example .env   # ajuste VITE_API_URL se necessário
 npm run dev
 ```
 
-### Compile and Minify for Production
+## Build de produção
 
-```sh
+```bash
 npm run build
 ```
+
+Sem `VITE_API_URL`, o build de produção usa o backend do Render.
