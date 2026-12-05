@@ -54,19 +54,11 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
-    /*
-    |--------------------------------------------------------------------------
-    | Configurações do Sefaz é Massa
-    |--------------------------------------------------------------------------
-    |
-    | frontend_secret: valor esperado no header X-Frontend-Token.
-    | admin_password: senha do usuário admin criado pelo seeder.
-    |
-    */
-
     'frontend_secret' => env('FRONTEND_SECRET', 'vue-access-123'),
 
     'admin_password' => env('ADMIN_PASSWORD', 'admin123'),
+
+    'demo_path' => env('DEMO_PATH', storage_path('app/demo')),
 
     /*
     |--------------------------------------------------------------------------

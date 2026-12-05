@@ -16,7 +16,7 @@ class UsuarioController extends Controller
 
     public function index()
     {
-        return response()->json(Usuario::orderBy('usuario')->get());
+        return response()->json(Usuario::reais()->orderBy('usuario')->get());
     }
 
     public function store(Request $request)
@@ -26,7 +26,6 @@ class UsuarioController extends Controller
             'senha' => 'required|string|min:8',
         ], $this->mensagens(), self::ATRIBUTOS);
 
-        // Usuários criados pelo painel são sempre internos (não administradores).
         $usuario = Usuario::create([
             'usuario' => $validated['usuario'],
             'senha' => Hash::make($validated['senha']),
@@ -37,7 +36,7 @@ class UsuarioController extends Controller
 
     public function update(Request $request, $id)
     {
-        $usuario = Usuario::findOrFail($id);
+        $usuario = Usuario::reais()->findOrFail($id);
 
         if ($usuario->is_admin) {
             return response()->json(['message' => 'O usuário administrador não pode ser editado pelo painel.'], 403);
@@ -52,7 +51,6 @@ class UsuarioController extends Controller
 
         if (!empty($validated['senha'])) {
             $usuario->senha = Hash::make($validated['senha']);
-            // Troca de senha encerra as sessões ativas do usuário.
             $usuario->tokens()->delete();
         }
 
@@ -63,7 +61,7 @@ class UsuarioController extends Controller
 
     public function destroy($id)
     {
-        $usuario = Usuario::findOrFail($id);
+        $usuario = Usuario::reais()->findOrFail($id);
 
         if ($usuario->is_admin) {
             return response()->json(['message' => 'O usuário administrador não pode ser excluído.'], 403);

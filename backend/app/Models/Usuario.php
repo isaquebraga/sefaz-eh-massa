@@ -10,10 +10,8 @@ class Usuario extends Authenticatable
 {
     use HasApiTokens, HasFactory;
 
-    /** Coluna de senha usada pelo Authenticatable. */
     protected $authPasswordName = 'senha';
 
-    /** Esta tabela não possui coluna remember_token. */
     protected $rememberTokenName = '';
 
     protected $fillable = [
@@ -25,9 +23,16 @@ class Usuario extends Authenticatable
 
     protected $casts = [
         'is_admin' => 'boolean',
+        'is_demo' => 'boolean',
     ];
 
     protected $attributes = [
         'is_admin' => false,
+        'is_demo' => false,
     ];
+
+    public function scopeReais($query)
+    {
+        return $query->where('is_demo', false);
+    }
 }
