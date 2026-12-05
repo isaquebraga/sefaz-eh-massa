@@ -9,7 +9,6 @@ class Imposto extends Model
 {
     use HasFactory;
 
-    /** Ícones aceitos (precisam existir no frontend: ImpostosView.vue e components/Impostos.vue). */
     public const ICONES = ['predio', 'maleta', 'casa', 'carrinho', 'dolar', 'fabrica'];
 
     protected $table = 'impostos';

@@ -8,7 +8,6 @@ import UsuariosConteudo from '../components/Usuarios.vue';
 const currentTab = ref('impostos');
 </script>
 
-
 <template>
     <section class="admin">
         <div class="top-admin">

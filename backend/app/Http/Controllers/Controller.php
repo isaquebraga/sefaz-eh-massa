@@ -4,9 +4,6 @@ namespace App\Http\Controllers;
 
 abstract class Controller
 {
-    /**
-     * Mensagens de validação em português, compartilhadas entre os controllers.
-     */
     protected function mensagensValidacao(): array
     {
         return [

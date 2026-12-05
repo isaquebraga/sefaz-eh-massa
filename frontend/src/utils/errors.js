@@ -1,8 +1,3 @@
-/**
- * Extrai uma mensagem legível de um erro do axios.
- * O backend devolve erros de validação (422) já em português, no formato
- * { message, errors: { campo: [mensagens] } }, e os demais erros como { message }.
- */
 export function getErrorMessage(error, defaultMessage = "Ocorreu um erro inesperado.") {
     if (!error?.response) {
         return "Não foi possível conectar ao servidor. Tente novamente em instantes.";

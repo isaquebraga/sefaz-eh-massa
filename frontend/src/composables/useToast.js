@@ -8,9 +8,7 @@ export function useToast() {
     const addToast = (message, type = 'success', duration = 3000) => {
         const id = idCounter++;
 
-
         toasts.value.unshift({ id, message, type });
-
 
         setTimeout(() => {
             removeToast(id);

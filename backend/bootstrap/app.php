@@ -12,10 +12,6 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // HandleCors já faz parte da pilha global padrão do Laravel.
-        // O CheckFrontendToken é aplicado apenas nas rotas da API (routes/api.php).
-
-        // O deploy (Render) fica atrás de um proxy reverso.
         $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions): void {})

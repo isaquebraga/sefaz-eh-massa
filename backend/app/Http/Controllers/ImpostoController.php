@@ -57,7 +57,6 @@ class ImpostoController extends Controller
             'curiosidades.*' => 'curiosidade',
         ]);
 
-        // Remove itens vazios (o Laravel converte strings vazias em null).
         $validated['curiosidades'] = array_values(array_filter(
             array_map(fn ($c) => trim((string) $c), $validated['curiosidades'] ?? []),
             fn ($c) => $c !== ''

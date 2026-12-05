@@ -13,7 +13,6 @@ return new class extends Migration
             $table->boolean('is_admin')->default(false)->after('senha');
         });
 
-        // Bancos já existentes: o usuário "admin" continua sendo administrador.
         DB::table('usuarios')->where('usuario', 'admin')->update(['is_admin' => true]);
     }
 

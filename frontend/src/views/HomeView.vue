@@ -309,7 +309,6 @@
   font-size: 14px;
 }
 
-
 .third-section div {
   background-color: #1A71C8;
   display: flex;

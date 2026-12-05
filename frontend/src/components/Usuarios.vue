@@ -152,7 +152,6 @@ onMounted(carregarUsuarios);
                         <td>{{ usuario.usuario }}<span v-if="usuario.is_admin"> (administrador)</span></td>
                         <td>********</td>
                         <td class="buttons-edit">
-                            <!-- O backend também impede editar/excluir administradores -->
                             <div v-if="!usuario.is_admin" class="btns-edit">
                                 <button class="edit-btn" @click="abrirModalEditar(usuario)">
                                     <div>
@@ -194,7 +193,6 @@ onMounted(carregarUsuarios);
 </template>
 
 <style>
-/* ... (O seu <style> continua exatamente o mesmo) ... */
 .table-header {
     display: flex;
     justify-content: flex-end;
@@ -202,7 +200,6 @@ onMounted(carregarUsuarios);
     margin-bottom: 15px;
 }
 
-/* ... (estilos restantes) ... */
 .add-btn {
     background: #0066CC;
     color: white;
@@ -269,7 +266,6 @@ onMounted(carregarUsuarios);
     font-size: 13px;
     border-bottom: 1px solid #a1a1a180;
 }
-
 
 .btns-edit {
     width: 100%;
