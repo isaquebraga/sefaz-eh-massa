@@ -1,6 +1,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import axiosInstance from "../../services/http.js";
+import { isDemo } from "../auth.js";
 
 const impostos = ref([])
 
@@ -10,6 +11,9 @@ const error = ref(null)
 const openGlobal = ref(null)
 
 const fetchImpostos = async () => {
+    loading.value = true
+    error.value = null
+
     try {
         const response = await axiosInstance.get("impostos")
 
@@ -29,7 +33,9 @@ const fetchImpostos = async () => {
         }))
     } catch (err) {
         console.error('Erro ao carregar impostos:', err)
-        error.value = 'Erro ao carregar os impostos.'
+        error.value = err.response
+            ? 'Erro ao carregar os impostos.'
+            : 'Não foi possível falar com o servidor. Ele pode estar terminando de iniciar.'
     } finally {
         loading.value = false
     }
@@ -121,8 +127,13 @@ onMounted(fetchImpostos)
         </div>
 
         <div v-else-if="error" class="text-error">
-            {{ error }}
+            <span>{{ error }}</span>
+            <button type="button" class="retry-button" @click="fetchImpostos">Tentar novamente</button>
         </div>
+
+        <span v-if="isDemo && !loading && !error" class="demo-note">
+            Você está vendo a sua cópia de demonstração: inclui as alterações feitas no painel como visitante.
+        </span>
 
         <div v-else class="impostos">
             <div v-for="(imposto, i) in impostos" :key="imposto.id" class="imposto-card">
@@ -164,7 +175,6 @@ onMounted(fetchImpostos)
         </div>
     </section>
 </template>
-
 
 <style scoped>
 .section-impostos {
@@ -287,6 +297,37 @@ onMounted(fetchImpostos)
     background-color: #FEF2F2;
     color: #E7000B;
     border: 1px solid #ffc9c9;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    text-align: center;
+}
+
+.section-impostos .text-error .retry-button {
+    height: 36px;
+    padding: 0 18px;
+    border: none;
+    border-radius: 10px;
+    background-color: #0066CC;
+    color: #FFF;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.section-impostos .text-error .retry-button:hover {
+    background-color: #005fbf;
+}
+
+.section-impostos .demo-note {
+    margin-top: 16px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    background-color: #FEF9C3;
+    color: #854D0E;
+    font-size: 12px;
+    text-align: center;
 }
 
 .card-body {

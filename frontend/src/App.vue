@@ -5,6 +5,8 @@ import Header from './components/Header.vue'
 import Footer from './components/Footer.vue'
 import ToastWrapper from './components/ToastWrapper.vue'
 import BackToTop from './components/BackToTop.vue'
+import DemoBanner from './components/DemoBanner.vue'
+import ServerStatusBanner from './components/ServerStatusBanner.vue'
 
 const route = useRoute()
 
@@ -35,6 +37,7 @@ const mainStyle = computed(() => {
 
 <template>
   <div class="app-container">
+    <DemoBanner></DemoBanner>
     <Header></Header>
 
     <main :style="mainStyle">
@@ -45,6 +48,7 @@ const mainStyle = computed(() => {
 
     <ToastWrapper></ToastWrapper>
     <BackToTop></BackToTop>
+    <ServerStatusBanner></ServerStatusBanner>
   </div>
 </template>
 
