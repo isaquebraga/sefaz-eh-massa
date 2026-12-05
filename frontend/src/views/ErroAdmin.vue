@@ -1,3 +1,9 @@
+<script setup>
+import { useLogin } from '../composables/useLogin.js';
+
+const { enviando, errorMessage, entrarComoVisitante } = useLogin();
+</script>
+
 <template>
     <section class="section-error">
         <div class="top-section-error">
@@ -18,8 +24,11 @@
 
         <div class="middle-section-error">
             <span>Esta área é restrita a administradores autorizados da Secretaria Municipal de Fazenda. Por favor,
-                faça login com suas credenciais para continuar.</span>
+                faça login com suas credenciais para continuar, ou entre como visitante para explorar o painel
+                numa cópia de demonstração.</span>
         </div>
+
+        <div v-if="errorMessage" class="error-message">{{ errorMessage }}</div>
 
         <div class="bottom-section-error">
             <router-link to="/login" custom v-slot="{ navigate }">
@@ -27,6 +36,10 @@
                     Ir para Login
                 </button>
             </router-link>
+
+            <button class="visitor-button" :disabled="enviando" @click="entrarComoVisitante">
+                {{ enviando ? "Preparando sua demonstração..." : "Entrar como visitante (demonstração)" }}
+            </button>
 
             <router-link to="/" custom v-slot="{ navigate }">
                 <button class="second-button" @click="navigate" data-slot="button">
@@ -130,6 +143,37 @@
 .section-error .bottom-section-error .second-button:hover {
     background-color: #e7e7e7;
     transform: translateY(1px);
+}
+
+.section-error .bottom-section-error .visitor-button {
+    height: 40px;
+    border: 1px solid #BFDBFE;
+    border-radius: 10px;
+    background-color: #EFF6FF;
+    color: #0066CC;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.section-error .bottom-section-error .visitor-button:hover:not(:disabled) {
+    background-color: #DBEAFE;
+    transform: translateY(1px);
+}
+
+.section-error .bottom-section-error .visitor-button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.section-error .error-message {
+    margin-top: 16px;
+    padding: 10px;
+    border-radius: 10px;
+    background-color: #FEF2F2;
+    color: #E7000B;
+    font-size: 13px;
+    text-align: center;
 }
 
 @media (max-width: 1024px) {

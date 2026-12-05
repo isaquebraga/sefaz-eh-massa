@@ -1,14 +1,13 @@
 <script setup>
 import { useRoute, useRouter } from 'vue-router';
 import axiosInstance from '../../services/http.js';
-import { isAuthenticated, usuarioLogado, clearSession } from '../auth.js';
+import { isAuthenticated, isDemo, usuarioLogado, clearSession } from '../auth.js';
 
 const route = useRoute();
 const router = useRouter();
 
 const logout = async () => {
     try {
-        // Revoga o token no backend
         await axiosInstance.post('/logout');
     } catch (err) {
         console.warn('Erro ao fazer logout:', err);
@@ -78,7 +77,8 @@ const logout = async () => {
                 </div>
 
                 <div class="nav-user">
-                    <span v-if="isAuthenticated">Usuário atual: <b>{{ usuarioLogado?.usuario }}</b>.</span>
+                    <span v-if="isDemo">Você está como <b>visitante</b> (demonstração).</span>
+                    <span v-else-if="isAuthenticated">Usuário atual: <b>{{ usuarioLogado?.usuario }}</b>.</span>
                 </div>
             </nav>
         </div>

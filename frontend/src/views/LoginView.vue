@@ -1,59 +1,23 @@
-<script>
-import axiosInstance from "../../services/http.js";
-import { setSession } from "../auth.js";
-import { getErrorMessage } from "../utils/errors.js";
+<script setup>
+import { ref, computed, nextTick } from "vue";
+import { useLogin } from "../composables/useLogin.js";
 
-export default {
-    data() {
-        return {
-            showPassword: false,
-            usuario: "",
-            senha: "",
-            errorMessage: "",
-            enviando: false
-        };
-    },
-    computed: {
-        inputType() {
-            return this.showPassword ? "text" : "password";
-        }
-    },
-    methods: {
-        toggleVisibility() {
-            this.showPassword = !this.showPassword;
-            this.$nextTick(() => {
-                const el = document.getElementById("senha");
-                if (el) el.focus();
-            });
-        },
+const usuario = ref("");
+const senha = ref("");
+const showPassword = ref(false);
 
-        async submitLogin() {
-            if (this.enviando) return;
-            this.enviando = true;
-            this.errorMessage = "";
+const inputType = computed(() => (showPassword.value ? "text" : "password"));
 
-            try {
-                const res = await axiosInstance.post("login", {
-                    usuario: this.usuario,
-                    senha: this.senha
-                });
+const { enviando, errorMessage, entrar, entrarComoVisitante } = useLogin();
 
-                setSession(res.data.token, res.data.usuario);
-
-                this.$router.push("/admin");
-            } catch (err) {
-                console.error(err);
-                this.errorMessage = err.response?.status === 422
-                    ? "Usuário ou senha inválidos."
-                    : getErrorMessage(err, "Não foi possível fazer login. Tente novamente.");
-            } finally {
-                this.enviando = false;
-            }
-        }
-    }
+const toggleVisibility = async () => {
+    showPassword.value = !showPassword.value;
+    await nextTick();
+    document.getElementById("senha")?.focus();
 };
-</script>
 
+const submitLogin = () => entrar(usuario.value, senha.value);
+</script>
 
 <template>
     <section class="section-login">
@@ -101,12 +65,29 @@ export default {
                 </button>
 
                 <router-link to="/" custom v-slot="{ navigate }">
-                    <button class="second-button" @click="navigate" data-slot="button">
+                    <button type="button" class="second-button" @click="navigate" data-slot="button">
                         Cancelar
                     </button>
                 </router-link>
             </div>
         </form>
+
+        <div class="visitor">
+            <span class="divider">ou</span>
+            <button type="button" class="visitor-button" :disabled="enviando" @click="entrarComoVisitante">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    aria-hidden="true">
+                    <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                Entrar como visitante
+            </button>
+            <span class="visitor-hint">
+                Explore o painel completo numa cópia de demonstração só sua. Nada do que você fizer aparece para
+                outras pessoas.
+            </span>
+        </div>
     </section>
 </template>
 
@@ -272,6 +253,63 @@ export default {
 .section-login .buttons .second-button:hover {
     background-color: #e7e7e7;
     transform: translateY(1px);
+}
+
+.section-login .buttons .first-button:disabled,
+.section-login .visitor-button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+    transform: none;
+}
+
+.section-login .visitor {
+    margin-top: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.section-login .visitor .divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 11px;
+    opacity: 0.5;
+}
+
+.section-login .visitor .divider::before,
+.section-login .visitor .divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background-color: #a1a1a180;
+}
+
+.section-login .visitor-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 40px;
+    border: 1px solid #BFDBFE;
+    border-radius: 10px;
+    background-color: #EFF6FF;
+    color: #0066CC;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.section-login .visitor-button:hover:not(:disabled) {
+    background-color: #DBEAFE;
+    transform: translateY(1px);
+}
+
+.section-login .visitor-hint {
+    font-size: 11px;
+    line-height: 1.5;
+    text-align: center;
+    opacity: 0.6;
 }
 
 @media (max-width: 1024px) {

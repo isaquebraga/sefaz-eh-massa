@@ -1,7 +1,5 @@
 import { ref, computed } from 'vue'
 
-// sessionStorage: a sessão sobrevive a recarregar a página (F5),
-// mas é descartada ao fechar a aba.
 const storage = window.sessionStorage
 
 const TOKEN_KEY = 'token'
@@ -17,12 +15,12 @@ const lerUsuario = () => {
 
 const token = ref(storage.getItem(TOKEN_KEY))
 
-// Dados do usuário logado ({ id, usuario, is_admin }). Usados só para a interface:
-// as permissões são verificadas pelo backend.
 export const usuarioLogado = ref(token.value ? lerUsuario() : null)
 
 export const isAuthenticated = computed(() => !!token.value)
-export const isAdmin = computed(() => !!usuarioLogado.value?.is_admin)
+
+export const isDemo = computed(() => !!usuarioLogado.value?.is_demo)
+export const isAdmin = computed(() => !!usuarioLogado.value?.is_admin || isDemo.value)
 
 export const getToken = () => token.value
 
