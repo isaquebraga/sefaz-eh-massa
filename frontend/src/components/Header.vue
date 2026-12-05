@@ -77,7 +77,7 @@ const logout = async () => {
                 </div>
 
                 <div class="nav-user">
-                    <span v-if="isDemo">Você está como <b>visitante</b> (demonstração).</span>
+                    <span v-if="isDemo">Usuário atual: <b>visitante</b> (demonstração).</span>
                     <span v-else-if="isAuthenticated">Usuário atual: <b>{{ usuarioLogado?.usuario }}</b>.</span>
                 </div>
             </nav>
@@ -144,6 +144,7 @@ nav div {
     bottom: -22px;
     left: 50%;
     transform: translateX(-50%);
+    white-space: nowrap;
 }
 
 nav button {
