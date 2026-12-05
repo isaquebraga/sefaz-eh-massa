@@ -41,6 +41,16 @@ O sistema possui **três níveis de usuário**, cada um com permissões específ
 
 > **Observação:** no ambiente de deploy as credenciais administrativas são diferentes das listadas acima.
 
+### 🧪 Modo Visitante (demonstração)
+Quer testar o painel sem credenciais? Na tela de login, clique em **"Entrar como visitante"**.
+
+- Cada visitante recebe uma **cópia isolada do banco** (um arquivo SQLite próprio), criada na hora com os impostos oficiais e alguns usuários de exemplo.
+- Dentro da cópia, o visitante tem acesso de administrador: pode **criar, editar e excluir impostos e usuários** à vontade.
+- As alterações aparecem **só para ele**, inclusive na página pública de impostos. Para todos os outros, o site continua com o conteúdo oficial.
+- A cópia é apagada ao sair ou quando o token expira (8 horas).
+
+Como funciona: um middleware identifica o token do visitante e troca a conexão padrão do banco para a sandbox dele antes de chegar aos controllers. Os testes em `backend/tests/Feature/ModoVisitanteTest.php` garantem que o banco principal nunca é alterado.
+
 ---
 
 ## 🧩 Requisitos do Desafio
@@ -80,6 +90,8 @@ O projeto foi desenvolvido conforme os requisitos definidos pela SEFAZ:
 ✅ CRUD completo de impostos (usuário interno)  
 ✅ Gerenciamento de usuários internos (usuário administrador)  
 ✅ Sistema de autenticação e controle de acesso  
+✅ Modo visitante com banco isolado por sessão  
+✅ Aviso e novas tentativas automáticas enquanto o servidor acorda  
 ✅ Interface simples, moderna e responsiva  
 ✅ Ambiente local containerizado com Docker  
 
@@ -142,9 +154,12 @@ php artisan test
 
 🔗 Front: https://sefaz-eh-massa.vercel.app/
 
->💡 Importante: por ser um deploy gratuito no Render, o servidor “dorme” após um tempo sem uso.
-
-> Antes de abrir o front, acesse o [health check do back](https://sefaz-eh-massa.onrender.com/up) e aguarde ele iniciar.
+> 💡 O backend está no plano gratuito do Render, que hiberna o servidor após um tempo sem uso. Para lidar com isso:
+> - um monitor externo acessa o health check (`/up`) a cada poucos minutos, mantendo o servidor acordado;
+> - o frontend já começa a acordar o backend assim que o site abre;
+> - se ainda assim a resposta demorar, o site mostra um aviso de "Acordando o servidor…" e tenta de novo sozinho.
+>
+> Basta abrir o front normalmente.
 
 ---
 
